@@ -85,7 +85,6 @@ local function play_next()
 	local render_ms = tern.now() - started
 	slot = slot % 4 + 1
 	local path = tmpdir() .. "/tern-chirp-" .. slot .. ".wav"
-	tern.fs.write(path, wav)
 	last = item
 	local r = item.reading
 	tern.kv.set("last", {
@@ -99,12 +98,22 @@ local function play_next()
 		return
 	end
 	playing = true
-	tern.process.run(argv, { timeout_ms = 10000 }, function(res: ProcessResult)
-		playing = false
-		if res.status ~= 0 then
-			tern.log.warn("chirp: player exited", res.status, res.stderr)
+	-- tern.fs.write finishes off-thread, so play only once the WAV is whole;
+	-- starting the player at once could play a half-written or older slot.
+	tern.fs.write(path, wav):next(function(_, err: string?)
+		if err then
+			playing = false
+			tern.log.warn("chirp: could not write", path, err)
+			play_next()
+			return
 		end
-		play_next()
+		tern.process.run(argv, { timeout_ms = 10000 }, function(res: ProcessResult)
+			playing = false
+			if res.status ~= 0 then
+				tern.log.warn("chirp: player exited", res.status, res.stderr)
+			end
+			play_next()
+		end)
 	end)
 end
 

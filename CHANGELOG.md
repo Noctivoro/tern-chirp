@@ -4,6 +4,10 @@
 
 - Fix Linux playback volume by converting linear amplitude to PulseAudio's cubic volume scale. The default 20% amplitude now plays at about -14 dB instead of -42 dB.
 
+## 0.1.1
+
+- Needs Tern 1.0.8 or later. Tern 1.0.8 writes plugin files in the background, so Chirp now waits for the sound file to finish writing before it plays. Before this fix, a chirp could play cut off or repeat an older one.
+
 ## 0.1.0
 
 First release.

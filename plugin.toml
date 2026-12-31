@@ -1,7 +1,8 @@
 schema = 1
 id = "chirp"
 name = "Chirp"
-version = "0.1.0"
+version = "0.1.1"
+min_tern_version = "1.0.8"
 description = "Gives Tern a beeping robot voice: when an agent finishes or needs you, Jev reads the turn and Chirp sings it."
 icon = "bell"
 window = "window.luau"
