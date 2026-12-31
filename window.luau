@@ -231,6 +231,13 @@ local function announce(a: AgentBlock, turn_ms: number?)
 end
 
 local function tick(cx: WindowCx)
+	-- Re-arm first: an error below ends this callback, and a poll armed at the
+	-- end would never run again, leaving the window silent until a reload.
+	tern.timer(POLL_MS, function(next_cx: WindowCx?)
+		if next_cx then
+			tick(next_cx)
+		end
+	end)
 	local ok, list = pcall(function()
 		return cx.agents:list()
 	end)
@@ -263,11 +270,6 @@ local function tick(cx: WindowCx)
 	else
 		tern.log.warn("chirp: agents:list failed", list)
 	end
-	tern.timer(POLL_MS, function(next_cx: WindowCx?)
-		if next_cx then
-			tick(next_cx)
-		end
-	end)
 end
 
 -- Start watching once this half loads. A timer, not `window_start`: that

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep watching agents after an error. One failed check, such as a storage error, used to silence Chirp in that window until the plugins were reloaded.
+
 ## 0.1.1
 
 - Needs Tern 1.0.8 or later. Tern 1.0.8 writes plugin files in the background, so Chirp now waits for the sound file to finish writing before it plays. Before this fix, a chirp could play cut off or repeat an older one.
